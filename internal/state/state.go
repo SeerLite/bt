@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	runtime "runtime"
+	"path/filepath"
 
 	t "github.com/LeperGnome/bt/internal/tree"
 	tea "github.com/charmbracelet/bubbletea"
@@ -233,6 +234,9 @@ func (s *State) processKeyDefault(msg tea.KeyMsg) tea.Cmd {
 		s.ErrBuf = ""
 	case "ctrl+c", "q", "w":
 		return tea.Quit
+	case "F":
+		o, _ := InitState(filepath.Dir(s.Tree.Root.Path))
+		*s = *o
 	case "N":
 		s.Tree.ToggleMarkSelectedChild()
 		s.Tree.SelectNextChild()
@@ -294,10 +298,9 @@ func (s *State) processKeyDefault(msg tea.KeyMsg) tea.Cmd {
 		if child != nil && child.Info.Mode().IsRegular() {
 			return xdgOpenFile(child.Path)
 		} else {
-			err := s.Tree.CollapseOrExpandSelected()
-			if err != nil {
-				s.ErrBuf = err.Error()
-			}
+			selectedChild := s.Tree.GetSelectedChild()
+			o, _ := InitState(selectedChild.Path);
+			*s = *o
 		}
 	case "tab", " ":
 		child := s.Tree.GetSelectedChild()

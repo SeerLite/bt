@@ -200,7 +200,7 @@ func (r *Renderer) renderHelp(width int) (string, int) {
 		"be / bb          Go to top most child in current directory",
 		"bn               Go to last child in current directory",
 		".                Toggle hidden files in current directory",
-		"enter            Open / close selected directory or open file (xdg-open / open)",
+		"enter            Focus selected directory or open file (xdg-open / open)",
 		"space / tab      Open / close selected directory",
 		"esc              Clear error message / stop current operation / drop marks",
 		"?                Toggle help",
