@@ -186,25 +186,25 @@ func (r *Renderer) renderHeading(s *state.State, width int) (string, int) {
 
 func (r *Renderer) renderHelp(width int) (string, int) {
 	help := []string{
-		"j / arr down     Select next child",
-		"k / arr up       Select previous child",
-		"h / arr left     Move up a dir",
-		"l / arr right    Enter selected directory",
-		"tab              Mark selected child and move down",
-		"shift+tab        Mark selected child and move up",
+		"n / arr down     Select next child",
+		"e / arr up       Select previous child",
+		"f / arr left     Move up a dir",
+		"i / arr right    Enter selected directory",
+		"N                Mark selected child and move down",
+		"E                Mark selected child and move up",
 		"d                Move marked children (then 'p' to paste)",
-		"y                Copy marked children (then 'p' to paste)",
+		"k                Copy marked children (then 'p' to paste)",
 		"D                Delete marked child",
-		"if / id          Create file (if) / directory (id) in current directory",
 		"r                Rename selected child",
-		"e                Edit selected file in $EDITOR",
-		"gg               Go to top most child in current directory",
-		"G                Go to last child in current directory",
-		"H                Toggle hidden files in current directory",
+		"u                Edit selected file in $EDITOR",
+		"be / bb          Go to top most child in current directory",
+		"bn               Go to last child in current directory",
+		".                Toggle hidden files in current directory",
 		"enter            Open / close selected directory or open file (xdg-open / open)",
+		"space / tab      Open / close selected directory",
 		"esc              Clear error message / stop current operation / drop marks",
 		"?                Toggle help",
-		"q / ctrl+c       Exit",
+		"w / q / ctrl+c       Exit",
 	}
 	return r.Style.
 		HelpContent.

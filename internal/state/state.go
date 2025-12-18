@@ -175,8 +175,10 @@ func (s *State) processKeyAnyInput(msg tea.KeyMsg) tea.Cmd {
 func (s *State) processKeyGo(msg tea.KeyMsg) tea.Cmd {
 	s.OpBuf = s.PrevOpBuf
 	switch msg.String() {
-	case "g":
+	case "e":
 		s.Tree.CurrentDir.SelectFirst()
+	case "n":
+		s.Tree.CurrentDir.SelectLast()
 	default:
 		return s.processKeyDefault(msg)
 	}
@@ -229,26 +231,26 @@ func (s *State) processKeyDefault(msg tea.KeyMsg) tea.Cmd {
 		s.Tree.DropMark()
 		s.OpBuf = Noop
 		s.ErrBuf = ""
-	case "ctrl+c", "q":
+	case "ctrl+c", "q", "w":
 		return tea.Quit
-	case "shift+tab":
-		s.Tree.ToggleMarkSelectedChild()
-		s.Tree.SelectPreviousChild()
-	case "tab":
+	case "N":
 		s.Tree.ToggleMarkSelectedChild()
 		s.Tree.SelectNextChild()
-	case "j", "down":
-		s.Tree.SelectNextChild()
-	case "k", "up":
+	case "E":
+		s.Tree.ToggleMarkSelectedChild()
 		s.Tree.SelectPreviousChild()
-	case "l", "right":
+	case "n", "down":
+		s.Tree.SelectNextChild()
+	case "e", "up":
+		s.Tree.SelectPreviousChild()
+	case "i", "right":
 		err := s.Tree.SetSelectedChildAsCurrent()
 		if err != nil {
 			s.ErrBuf = err.Error()
 		}
-	case "h", "left":
+	case "f", "left":
 		s.Tree.SetParentAsCurrent()
-	case "y":
+	case "k":
 		if len(s.Tree.Marked) != 0 {
 			s.OpBuf = Copy
 		} else if ok := s.Tree.MarkSelectedChild(); ok {
@@ -269,11 +271,6 @@ func (s *State) processKeyDefault(msg tea.KeyMsg) tea.Cmd {
 	case "g":
 		s.PrevOpBuf = s.OpBuf
 		s.OpBuf = Go
-	case "G":
-		s.Tree.CurrentDir.SelectLast()
-	case "i":
-		s.Tree.DropMark()
-		s.OpBuf = Insert
 	case "r":
 		if len(s.Tree.Marked) == 0 {
 			if ok := s.Tree.MarkSelectedChild(); ok {
@@ -281,12 +278,12 @@ func (s *State) processKeyDefault(msg tea.KeyMsg) tea.Cmd {
 				s.OpBuf = Rename
 			}
 		}
-	case "e":
+	case "u":
 		child := s.Tree.GetSelectedChild()
 		if child != nil && child.Info.Mode().IsRegular() {
 			return openEditor(child.Path)
 		}
-	case "H":
+	case ".":
 		if err := s.Tree.ToggleHiddenInCurrentDirectory(); err != nil {
 			s.ErrBuf = err.Error()
 		}
@@ -297,6 +294,14 @@ func (s *State) processKeyDefault(msg tea.KeyMsg) tea.Cmd {
 		if child != nil && child.Info.Mode().IsRegular() {
 			return xdgOpenFile(child.Path)
 		} else {
+			err := s.Tree.CollapseOrExpandSelected()
+			if err != nil {
+				s.ErrBuf = err.Error()
+			}
+		}
+	case "tab", " ":
+		child := s.Tree.GetSelectedChild()
+		if child == nil || !child.Info.Mode().IsRegular() {
 			err := s.Tree.CollapseOrExpandSelected()
 			if err != nil {
 				s.ErrBuf = err.Error()
